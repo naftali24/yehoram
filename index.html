@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>יהורם גאון — שירים</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#24170f;color:#fff5dc;font-family:Arial,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:12px} main{width:min(100%,850px);border:1px solid #b99450;border-radius:14px;background:#38251a;padding:18px;text-align:center;box-shadow:0 8px 30px #0005} h1{color:#e8c477;font-size:clamp(22px,5vw,34px);margin:0 0 14px} .lyrics{font-size:clamp(19px,3.8vw,29px);font-weight:bold;line-height:1.55;white-space:pre-line} button{background:#d9b66a;color:#24170f;border:1px solid #f4d894;border-radius:50%;width:64px;height:64px;font-size:30px;cursor:pointer;margin:15px 0 8px} input{width:90%;accent-color:#d9b66a;direction:ltr} #time{color:#e8c477;font-size:14px;direction:ltr} #status{font-size:14px;color:#ffce9b;margin:8px 0 0} 
+#owl{width:48px;height:48px;margin:0 0 12px;font-size:25px} #menu{margin:0 auto 14px;max-width:500px} #menu button{display:block;width:100%;height:auto;border-radius:8px;font-size:22px;padding:12px;margin:8px 0} [hidden]{display:none!important} .lyrics{font-size:clamp(18px,3.8vw,29px)}
+</style></head><body><main>
+<button id="owl" aria-label="תפריט שירים" aria-expanded="false">🦉</button>
+<div id="menu" hidden></div><section id="song"><h1 id="title"></h1><div class="lyrics" id="lyrics"></div>
+<button id="play" aria-label="נגן">▶</button><div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="מיקום בשיר"></div><div id="time">0:00 / 0:00</div><p id="status" role="status"></p></section><audio id="audio" preload="metadata"></audio>
+<script>
+const $=id=>document.getElementById(id), a=$('audio'), b=$('play'), s=$('seek'), t=$('time'), msg=$('status'), menu=$('menu'), owl=$('owl');
+const songs=[{"id": "01", "title": "איפה את אהובה"}, {"id": "02", "title": "כל הכבוד"}]; let version=0;
+async function selectSong(song){const v=++version;a.pause();a.src='songs/'+song.id+'.opus';$('title').textContent=song.title;$('lyrics').textContent='טוען מילים...';msg.textContent='';menu.hidden=true;$('song').hidden=false;owl.setAttribute('aria-expanded','false');update();try{const r=await fetch('lyrics/'+song.id+'.txt');if(!r.ok)throw Error();const text=await r.text();if(v===version)$('lyrics').textContent=text;}catch(e){if(v===version)$('lyrics').textContent='לא ניתן לטעון את המילים. פתח דרך GitHub Pages.';}}
+for(const song of songs){const btn=document.createElement('button');btn.textContent=song.title;btn.onclick=()=>selectSong(song);menu.append(btn);}
+owl.onclick=()=>{menu.hidden=!menu.hidden;$('song').hidden=!menu.hidden;owl.setAttribute('aria-expanded',String(!menu.hidden));};
+b.onclick=async()=>{if(!a.paused){a.pause();return;}try{await a.play();msg.textContent='';}catch(e){msg.textContent='קובץ הקול חסר או אינו ניתן לנגינה.';}};
+function fmt(n){return Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';}
+function update(){s.value=Number.isFinite(a.duration)&&a.duration>0?1000*a.currentTime/a.duration:0;t.textContent=fmt(a.currentTime)+' / '+fmt(a.duration);}
+a.onplay=()=>{b.textContent='Ⅱ';};a.onpause=a.onended=()=>{b.textContent='▶';};a.ontimeupdate=a.onloadedmetadata=update;s.oninput=()=>{if(Number.isFinite(a.duration))a.currentTime=s.value*a.duration/1000;};selectSong(songs[0]);
+</script></main></body></html>
