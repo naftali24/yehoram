@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "יהורם גאון — שירים",
+  "short_name": "יהורם גאון",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#24170f",
+  "theme_color": "#24170f",
+  "icons": [
+    {
+      "src": "cover.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
